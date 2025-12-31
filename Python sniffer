@@ -1,0 +1,40 @@
+import threading as _0,tkinter as _1,tkinter.ttk as _2
+from scapy.all import sniff as _3,IP as _4,TCP as _5,UDP as _6,ICMP as _7
+
+_8=[False,"ALL"]
+
+def _9(_a):
+    if not _8[0] or _4 not in _a:return
+    _b=_a[_4];_c="OTHER";_d=_e="-"
+    if _a.haslayer(_5):_c="TCP";_d=_a[_5].sport;_e=_a[_5].dport
+    elif _a.haslayer(_6):_c="UDP";_d=_a[_6].sport;_e=_a[_6].dport
+    elif _a.haslayer(_7):_c="ICMP"
+    if _8[1]!="ALL" and _c!=_8[1]:return
+    _k.insert("",_1.END,values=(_c,_b.src,_d,_b.dst,_e,len(_a)))
+
+def _f():_3(prn=_9,store=False)
+def _g():
+    if _8[0]:return
+    _8[0]=True;_0.Thread(target=_f,daemon=True).start()
+def _h():_8[0]=False
+def _i():[_k.delete(x) for x in _k.get_children()]
+def _j(v):_8.__setitem__(1,v)
+
+_r=_1.Tk();_r.title("T.U.N.O.C Sniffer");_r.geometry("900x500")
+_q=_1.Frame(_r);_q.pack(fill=_1.X)
+
+for _m,_n in (("Start",_g),("Stop",_h),("Clear",_i)):
+    _1.Button(_q,text=_m,command=_n).pack(side=_1.LEFT,padx=5)
+
+_l=_2.Combobox(_q,values=("ALL","TCP","UDP","ICMP"),state="readonly",width=10)
+_l.set("ALL");_l.bind("<<ComboboxSelected>>",lambda e:_j(_l.get()));_l.pack(side=_1.LEFT,padx=10)
+
+_o=("Protocol","Source IP","Src Port","Dest IP","Dest Port","Size")
+_k=_2.Treeview(_r,columns=_o,show="headings")
+[_k.heading(z,text=z) or _k.column(z,anchor=_1.CENTER) for z in _o]
+_k.pack(fill=_1.BOTH,expand=True)
+
+_p=_2.Scrollbar(_k,orient=_1.VERTICAL,command=_k.yview)
+_k.configure(yscroll=_p.set);_p.pack(side=_1.RIGHT,fill=_1.Y)
+
+_r.mainloop()
